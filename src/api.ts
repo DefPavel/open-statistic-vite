@@ -27,6 +27,7 @@ export const api = {
   trafficTotal: () => fetchApi<{ traffic: UserTraffic[] }>('/traffic/total'),
   trafficRaw: () => fetchApi<{ traffic: UserTraffic[] }>('/traffic', false),
   trafficTotalRaw: () => fetchApi<{ traffic: UserTraffic[] }>('/traffic/total', false),
+  trafficDailyRaw: () => fetchApi<{ days: DailyTrafficPoint[] }>('/traffic/daily', false),
   connected: () => fetchApi<{ clients: Client[] }>('/connected', false),
   aliases: () => fetchApi<{ aliases: Alias[] }>('/aliases', false),
   setAlias: (common_name: string, real_address: string, alias: string) =>
@@ -58,6 +59,13 @@ export type Stats = {
   total_bytes_received?: string
   total_bytes_sent?: string
   total_bytes_all?: string
+}
+
+export type DailyTrafficPoint = {
+  day: string
+  bytes_received: number
+  bytes_sent: number
+  total_bytes: number
 }
 
 export type UserTraffic = {

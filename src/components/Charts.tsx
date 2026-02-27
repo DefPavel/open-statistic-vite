@@ -56,7 +56,7 @@ export function TrafficPieChart({ received, sent }: { received: number; sent: nu
         />
         <Legend
           wrapperStyle={{ fontSize: '12px' }}
-          formatter={(value, entry) => (
+          formatter={(value: any, entry: { payload: { value: any } }) => (
             <span className="text-slate-400">
               {value}: {formatBytesTooltip(entry.payload?.value ?? 0)}
             </span>
@@ -80,7 +80,7 @@ export function ConnectedBarChart({ clients }: { clients: { common_name: string;
       <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgb(51 65 85)" />
         <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => formatBytesTooltip(v)} />
+        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v: number) => formatBytesTooltip(v)} />
         <Tooltip
           contentStyle={{
             backgroundColor: 'rgb(15 23 42)',
@@ -122,7 +122,7 @@ export function UsersBarChart({
       <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgb(51 65 85)" />
         <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => formatBytesTooltip(v)} />
+        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v: number) => formatBytesTooltip(v)} />
         <Tooltip
           contentStyle={{
             backgroundColor: 'rgb(15 23 42)',
@@ -132,6 +132,44 @@ export function UsersBarChart({
           formatter={(v: number) => formatBytesTooltip(v)}
         />
         <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+          {chartData.map((_, i) => (
+            <Cell key={i} fill={COLORS[i % COLORS.length]} />
+          ))}
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  )
+}
+
+export function DailyTrafficChart({
+  data,
+}: {
+  data: { day: string; bytes_received: number; bytes_sent: number; total_bytes: number }[]
+}) {
+  if (data.length === 0) return null
+
+  const chartData = [...data]
+    .map((d) => ({
+      day: d.day,
+      total: d.total_bytes,
+    }))
+    .reverse()
+
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="rgb(51 65 85)" />
+        <XAxis dataKey="day" stroke="#64748b" fontSize={11} />
+        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v: number) => formatBytesTooltip(v)} />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: 'rgb(15 23 42)',
+            border: '1px solid rgb(51 65 85)',
+            borderRadius: '8px',
+          }}
+          formatter={(v: number) => formatBytesTooltip(v)}
+        />
+        <Bar dataKey="total" radius={[4, 4, 0, 0]}>
           {chartData.map((_, i) => (
             <Cell key={i} fill={COLORS[i % COLORS.length]} />
           ))}
